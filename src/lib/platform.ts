@@ -1,7 +1,7 @@
 import { family, GLIBC, MUSL } from "detect-libc";
 import { arch, endianness, platform } from "node:os";
 
-import { RUNTIME_OS } from "#lib/contracts";
+import { DPRINT, RUNTIME_OS } from "#lib/contracts";
 import type { ReleaseAsset } from "#lib/version";
 
 type Libc = "gnu" | "musl";
@@ -59,8 +59,10 @@ export const resolveRuntimePlatform = async (options: RuntimePlatformOptions = {
 export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: RuntimePlatform): ReleaseAsset => {
 	const architectures = architectureNames(target.cpu, target.byteOrder);
 	const platforms = platformNames(target.os, target.libc);
-	const candidates = architectures.flatMap(architecture =>
-		platforms.map(targetPlatform => `dprint-${architecture}-${targetPlatform}.zip`)
+	const candidates = DPRINT.binaryNames.flatMap(binary =>
+		architectures.flatMap(architecture =>
+			platforms.map(targetPlatform => `${binary}-${architecture}-${targetPlatform}.zip`)
+		)
 	);
 	const asset = candidates.map(name => assets.find(candidate => candidate.name === name)).find(Boolean);
 	if (asset !== undefined) return asset;

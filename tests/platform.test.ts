@@ -115,6 +115,12 @@ describe("selectReleaseAsset", () => {
 		});
 	}
 
+	test("prefers kprint's ZIP to dprint's when the release has both", async () => {
+		const target = await resolveRuntimePlatform({ os: "win32", cpu: "x64" });
+		const both = assets("dprint-x86_64-pc-windows-msvc.zip", "kprint-x86_64-pc-windows-msvc.zip");
+		assert.strictEqual(selectReleaseAsset(both, target).name, "kprint-x86_64-pc-windows-msvc.zip");
+	});
+
 	test("reports attempted and published assets when no match exists", async () => {
 		const target = await resolveRuntimePlatform({ os: "freebsd", cpu: "x64" });
 		const published = releaseAssets.filter(asset => asset.name.endsWith(".zip")).map(asset => asset.name).sort();

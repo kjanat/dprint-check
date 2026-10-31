@@ -389,7 +389,7 @@ describe("computeCacheKey", () => {
 			const graph = await resolveConfigGraph([config]);
 
 			const result = computeCacheKey(graph, TEST_DPRINT_VERSION, platformKey);
-			const platformPrefix = `${DPRINT.name}-plugins-v${DPRINT.pluginCacheVersion}-kjanat_dprint+${platformKey}`;
+			const platformPrefix = `${DPRINT.name}-plugins-v${DPRINT.pluginCacheVersion}-kjanat_kprint+${platformKey}`;
 			assert.ok(result.primaryKey.startsWith(`${platformPrefix}-${TEST_DPRINT_VERSION}-`));
 			assert.deepStrictEqual(result.restoreKeys, [`${platformPrefix}-${TEST_DPRINT_VERSION}-`, `${platformPrefix}-`]);
 		});

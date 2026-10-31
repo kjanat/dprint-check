@@ -7,7 +7,7 @@ inputs:
   repository:
     description: "GitHub repository containing dprint releases (owner/repo)"
     required: false
-    default: "kjanat/dprint"
+    default: "kjanat/kprint"
   dprint-version:
     description: "Specific dprint version to use (ex. 0.56.1; defaults to latest)"
     required: false

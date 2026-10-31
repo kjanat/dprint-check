@@ -53,7 +53,7 @@ describe("resolveRelease", () => {
 
 		assert.deepStrictEqual(await resolveRelease(TEST_DPRINT_VERSION, "test-token", client), release);
 		assert.deepStrictEqual(requests, [{
-			url: `${GITHUB_API.baseUrl}/repos/kjanat/dprint/releases/tags/${TEST_DPRINT_VERSION}`,
+			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/tags/${TEST_DPRINT_VERSION}`,
 			headers: githubApiHeaders("test-token"),
 		}]);
 	});
@@ -63,7 +63,7 @@ describe("resolveRelease", () => {
 
 		assert.deepStrictEqual(await resolveRelease(DPRINT.latestVersion, "", client), release);
 		assert.deepStrictEqual(requests, [{
-			url: `${GITHUB_API.baseUrl}/repos/kjanat/dprint/releases/${DPRINT.latestVersion}`,
+			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/${DPRINT.latestVersion}`,
 			headers: githubApiHeaders(),
 		}]);
 	});

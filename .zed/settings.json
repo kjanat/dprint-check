@@ -5,7 +5,7 @@
 		{
 			"external": {
 				"command": "mise",
-				"arguments": ["exec", "github:kjanat/dprint@latest", "--", "dprint", "fmt", "--stdin", "{buffer_path}"]
+				"arguments": ["exec", "github:kjanat/kprint@latest", "--", "kprint", "fmt", "--stdin", "{buffer_path}"]
 			}
 		}
 	],

@@ -6,8 +6,8 @@ import { parseRepository, PLUGIN_CACHE_ENVIRONMENT, resolvePluginCacheDirectory 
 
 describe("release repository", () => {
 	test("defaults to the fork and normalizes GitHub casing", () => {
-		assert.strictEqual(parseRepository().name, "kjanat/dprint");
-		assert.strictEqual(parseRepository(" ").name, "kjanat/dprint");
+		assert.strictEqual(parseRepository().name, "kjanat/kprint");
+		assert.strictEqual(parseRepository(" ").name, "kjanat/kprint");
 		assert.deepStrictEqual(parseRepository(" DPRINT/Dprint "), parseRepository("dprint/dprint"));
 	});
 
@@ -48,6 +48,6 @@ describe("release repository", () => {
 			...inherited,
 			DPRINT_CACHE_DIR: join(root, "custom"),
 		});
-		assert.strictEqual(changed.directory, join(root, "custom", "kjanat_dprint"));
+		assert.strictEqual(changed.directory, join(root, "custom", "kjanat_kprint"));
 	});
 });

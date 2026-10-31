@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { cp, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { env } from "node:process";
 
 import { addPath, debug, info, saveState, setOutput, warning } from "#lib/actions";
@@ -50,14 +50,14 @@ export const installDprint = async (
 	if (cacheEnabled) {
 		const cachedDir = findTool(`${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
 		debug(`Tool-cache lookup for dprint ${version} (${target.cacheKey}): ${cachedDir || "miss"}`);
-		if (cachedDir !== "") {
+		const cachedBinary = cachedDir === "" ? undefined : findBinary(cachedDir, extension);
+		if (cachedBinary !== undefined) {
 			info(`Cache hit: dprint ${version} from tool-cache`);
-			return await finalize(join(cachedDir, `${DPRINT.name}${extension}`), true, target.cacheKey);
+			return await finalize(cachedBinary, true, target.cacheKey);
 		}
 	}
 
 	const binDir = join(installDir(), "bin", repository.cacheKey, target.cacheKey, tagKey);
-	const binaryPath = join(binDir, `${DPRINT.name}${extension}`);
 	const binaryKey =
 		`${DPRINT.name}-bin-v${DPRINT.binaryCacheVersion}-${repository.cacheKey}+${target.cacheKey}-${tagKey}`;
 	const useActionsCache = cacheEnabled && isCacheAvailable();
@@ -68,10 +68,11 @@ export const installDprint = async (
 	if (useActionsCache) {
 		try {
 			const hitKey = await restoreCache([binDir], binaryKey);
-			debug(`Binary cache restore result: ${hitKey ?? "miss"}; binary present: ${existsSync(binaryPath)}`);
-			if (hitKey !== undefined && existsSync(binaryPath)) {
+			const restoredBinary = hitKey === undefined ? undefined : findBinary(binDir, extension);
+			debug(`Binary cache restore result: ${hitKey ?? "miss"}; binary: ${restoredBinary ?? "none"}`);
+			if (restoredBinary !== undefined) {
 				info(`Cache hit: dprint ${version} from actions/cache`);
-				return await finalize(binaryPath, true, target.cacheKey);
+				return await finalize(restoredBinary, true, target.cacheKey);
 			}
 		} catch (error) {
 			warning(`Failed to restore dprint binary cache: ${describeError(error)}`);
@@ -93,14 +94,23 @@ export const installDprint = async (
 	await verifyReleaseAsset(zipPath, asset, expectedChecksum);
 	info(`Verified SHA-256 checksum for ${asset.name}`);
 	const extractedDir = await extractZip(zipPath);
-	const extractedBinary = join(extractedDir, `${DPRINT.name}${extension}`);
+	const extractedBinary = findBinary(extractedDir, extension);
+	if (extractedBinary === undefined) {
+		const names = DPRINT.binaryNames.map(name => `${name}${extension}`).join(" nor ");
+		throw new Error(`${asset.name} has neither ${names}`);
+	}
 	debug(`Extracted ${asset.name} to ${extractedDir}`);
 	if (target.os !== RUNTIME_OS.windows) await execFileAsync("chmod", ["+x", extractedBinary]);
 
+	// The binary under its own name, and as dprint too, which is what
+	// workflows run (kprint's archives hold only kprint).
 	await mkdir(binDir, { recursive: true });
+	const binaryPath = join(binDir, basename(extractedBinary));
 	await cp(extractedBinary, binaryPath);
+	const dprintPath = join(binDir, `${DPRINT.name}${extension}`);
+	if (dprintPath !== binaryPath) await cp(extractedBinary, dprintPath);
 	if (cacheEnabled) {
-		await cacheToolDirectory(extractedDir, `${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
+		await cacheToolDirectory(binDir, `${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
 		debug(`Stored dprint ${version} in tool-cache for ${target.cacheKey}`);
 	}
 
@@ -110,6 +120,10 @@ export const installDprint = async (
 	}
 	return await finalize(binaryPath, false, target.cacheKey);
 };
+
+/** The binary in a directory, by {@link DPRINT.binaryNames}, or `undefined` if there is none. */
+const findBinary = (directory: string, extension: string): string | undefined =>
+	DPRINT.binaryNames.map(name => join(directory, `${name}${extension}`)).find(path => existsSync(path));
 
 const finalize = async (
 	binaryPath: string,

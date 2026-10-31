@@ -47,7 +47,7 @@ const action = manifest;
 
 expectTypeOf<DeclaredManifest>().not.toBeAny();
 expectTypeOf<DeclaredManifest["runs"]["using"]>().toEqualTypeOf<"node24">();
-expectTypeOf<DeclaredManifest["inputs"]["repository"]["default"]>().toEqualTypeOf<"kjanat/dprint">();
+expectTypeOf<DeclaredManifest["inputs"]["repository"]["default"]>().toEqualTypeOf<"kjanat/kprint">();
 expectTypeOf<DeclaredManifest["inputs"]["token"]["default"]>().toEqualTypeOf<"${{ github.token }}">();
 expectTypeOf<DeclaredManifest["inputs"]["cache"]["default"]>().toEqualTypeOf<"true">();
 expectTypeOf<DeclaredManifest["inputs"]["cache-binary"]["default"]>().toEqualTypeOf<"false">();
@@ -71,7 +71,7 @@ describe("action metadata", () => {
 
 	const defaults = [
 		[ACTION_INPUT.dprintVersion, DPRINT.latestVersion],
-		[ACTION_INPUT.repository, "kjanat/dprint"],
+		[ACTION_INPUT.repository, "kjanat/kprint"],
 		[ACTION_INPUT.token, "${{ github.token }}"],
 		[ACTION_INPUT.cache, ACTION_VALUE.true],
 		[ACTION_INPUT.cacheBinary, ACTION_VALUE.false],

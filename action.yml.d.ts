@@ -14,7 +14,7 @@ declare const action: Readonly<{
 	description: "Install dprint with caching, then check source formatting";
 	author: "kjanat";
 	inputs: Readonly<{
-		repository: ActionInput<"kjanat/dprint">;
+		repository: ActionInput<"kjanat/kprint">;
 		"dprint-version": ActionInput<"latest">;
 		token: ActionInput<"${{ github.token }}">;
 		cache: ActionInput<"true">;

@@ -93,7 +93,7 @@ posted for clean checks, non-PR events, or `install-only: true`.
 
 ### Version
 
-Releases come from `kjanat/dprint` by default. To install upstream dprint:
+Releases come from `kjanat/kprint` by default. To install upstream dprint:
 
 ```yml
 - uses: kjanat/dprint-check@v3
@@ -167,7 +167,7 @@ E.g. to only check changed files:
 | Input            | Default         | Description                                           |
 | ---------------- | --------------- | ----------------------------------------------------- |
 | `dprint-version` | latest          | dprint release to install                             |
-| `repository`     | `kjanat/dprint` | GitHub repository containing dprint releases          |
+| `repository`     | `kjanat/kprint` | GitHub repository containing dprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
 | `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
 | `cache-binary`   | `false`         | Cache the binary via tool-cache and Actions cache     |
